@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Mortality Risk Calculator for Severe Liver Injury">
+    <title>Severe Liver Injury Mortality Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            max-width: 800px;
+            width: 100%;
+        }
+        
+        .calculator {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+        }
+        
+        h1 {
+            color: #2d3748;
+            font-size: 28px;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        .subtitle {
+            color: #718096;
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+        
+        .citation {
+            color: #a0aec0;
+            font-size: 12px;
+            font-style: italic;
+            margin-top: 10px;
+        }
+        
+        .input-group {
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #2d3748;
+            font-size: 15px;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+            background: white;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        input:hover, select:hover {
+            border-color: #cbd5e0;
+        }
+        
+        .input-hint {
+            font-size: 12px;
+            color: #a0aec0;
+            margin-top: 5px;
+        }
+        
+        button {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .result {
+            margin-top: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+            border-radius: 15px;
+            border-left: 5px solid #667eea;
+            display: none;
+        }
+        
+        .result.show {
+            display: block;
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .risk-value {
+            font-size: 48px;
+            font-weight: 800;
+            text-align: center;
+            margin: 20px 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .risk-category {
+            text-align: center;
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+        
+        .recommendation {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+        
+        .recommendation h3 {
+            color: #2d3748;
+            margin-bottom: 12px;
+            font-size: 18px;
+        }
+        
+        .recommendation ul {
+            margin-left: 20px;
+            color: #4a5568;
+            line-height: 1.8;
+        }
+        
+        .recommendation li {
+            margin-bottom: 8px;
+        }
+        
+        .low-risk { color: #38a169; }
+        .moderate-risk { color: #d69e2e; }
+        .high-risk { color: #dd6b20; }
+        .very-high-risk { color: #e53e3e; }
+        
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #e2e8f0;
+            color: #718096;
+            font-size: 13px;
+        }
+        
+        .performance-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .stat-box {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #667eea;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #718096;
+            margin-top: 5px;
+        }
+        
+        @media (max-width: 768px) {
+            .calculator {
+                padding: 25px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+            
+            .risk-value {
+                font-size: 36px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="calculator">
+            <div class="header">
+                <h1>🏥 Severe Liver Injury Mortality Calculator</h1>
+                <div class="subtitle">AAST Grade 4-6 | Operative Patients</div>
+                <div class="citation">Based on: Kim et al. [Your Institution], 2024</div>
+            </div>
+            
+            <form id="calculatorForm">
+                <div class="input-group">
+                    <label for="age">Age (years)</label>
+                    <input type="number" id="age" name="age" min="0" max="120" required placeholder="Enter age">
+                    <div class="input-hint">Enter patient's age (0-120 years)</div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="sex">Sex</label>
+                    <select id="sex" name="sex" required>
+                        <option value="">Select sex</option>
+                        <option value="Female">Female</option>
+                        <option value="Male">Male</option>
+                    </select>
+                </div>
+                
+                <div class="input-group">
+                    <label for="liver_ais">Liver Injury Grade (AAST)</label>
+                    <select id="liver_ais" name="liver_ais" required>
+                        <option value="">Select grade</option>
+                        <option value="4">Grade 4 (Moderate)</option>
+                        <option value="5-6">Grade 5-6 (Severe)</option>
+                    </select>
+                    <div class="input-hint">AAST = American Association for the Surgery of Trauma</div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="sbp">Lowest Systolic Blood Pressure (mmHg)</label>
+                    <input type="number" id="sbp" name="sbp" min="0" max="250" required placeholder="Enter lowest SBP">
+                    <div class="input-hint">Lowest SBP during initial resuscitation</div>
+                </div>
+                
+                <button type="submit">Calculate Risk</button>
+            </form>
+            
+            <div id="result" class="result">
+                <div class="risk-value" id="riskValue"></div>
+                <div class="risk-category" id="riskCategory"></div>
+                
+                <div class="recommendation">
+                    <h3>Clinical Recommendations</h3>
+                    <ul id="recommendations"></ul>
+                </div>
+                
+                <div class="performance-stats">
+                    <div class="stat-box">
+                        <div class="stat-value">0.876</div>
+                        <div class="stat-label">C-statistic</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value">148</div>
+                        <div class="stat-label">Sample Size</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value">31.1%</div>
+                        <div class="stat-label">Overall Mortality</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="footer">
+                <strong>Model Performance:</strong> C-statistic 0.876 (95% CI: 0.818-0.934)<br>
+                Calibration: Excellent (MAE 0.034) | Validation: Bootstrap 200 iterations<br>
+                <br>
+                <em>This calculator is for research and educational purposes only.<br>
+                Clinical decisions should be made by qualified healthcare professionals.</em>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Model coefficients (from your R analysis)
+        const COEFFICIENTS = {
+            intercept: 1.8527,
+            age: 0.0294,
+            sex_male: 0.1232,
+            liver_ais_5_6: 1.0631,
+            sbp: -0.0659
+        };
+        
+        function calculateRisk(age, sex, liverAIS, sbp) {
+            // Convert inputs
+            const sexValue = (sex === 'Male') ? 1 : 0;
+            const aisValue = (liverAIS === '5-6') ? 1 : 0;
+            
+            // Calculate logit
+            const logit = COEFFICIENTS.intercept +
+                         COEFFICIENTS.age * age +
+                         COEFFICIENTS.sex_male * sexValue +
+                         COEFFICIENTS.liver_ais_5_6 * aisValue +
+                         COEFFICIENTS.sbp * sbp;
+            
+            // Convert to probability
+            const probability = 1 / (1 + Math.exp(-logit));
+            
+            return probability * 100;
+        }
+        
+        function getRiskCategory(risk) {
+            if (risk < 20) return {
+                level: 'LOW RISK',
+                class: 'low-risk',
+                emoji: '🟢',
+                recommendations: [
+                    'Standard postoperative care',
+                    'Ward or step-down unit admission',
+                    'Routine vital sign monitoring',
+                    'Expected good outcome'
+                ]
+            };
+            else if (risk < 40) return {
+                level: 'MODERATE RISK',
+                class: 'moderate-risk',
+                emoji: '🟡',
+                recommendations: [
+                    'Enhanced monitoring required',
+                    'ICU admission recommended',
+                    'Prepare for potential complications',
+                    'Early intervention if deterioration'
+                ]
+            };
+            else if (risk < 60) return {
+                level: 'HIGH RISK',
+                class: 'high-risk',
+                emoji: '🟠',
+                recommendations: [
+                    'ICU admission mandatory',
+                    'Aggressive resuscitation required',
+                    'Consider damage control surgery',
+                    'Close hemodynamic monitoring',
+                    'Family counseling recommended'
+                ]
+            };
+            else return {
+                level: 'VERY HIGH RISK',
+                class: 'very-high-risk',
+                emoji: '🔴',
+                recommendations: [
+                    'ICU admission mandatory',
+                    'Damage control surgery indicated',
+                    'Massive transfusion protocol',
+                    'Palliative care discussion',
+                    'Realistic family counseling essential',
+                    'Consider goals of care'
+                ]
+            };
+        }
+        
+        document.getElementById('calculatorForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Get values
+            const age = parseFloat(document.getElementById('age').value);
+            const sex = document.getElementById('sex').value;
+            const liverAIS = document.getElementById('liver_ais').value;
+            const sbp = parseFloat(document.getElementById('sbp').value);
+            
+            // Validate
+            if (!age || !sex || !liverAIS || !sbp) {
+                alert('Please fill in all fields');
+                return;
+            }
+            
+            if (age < 0 || age > 120) {
+                alert('Age must be between 0 and 120');
+                return;
+            }
+            
+            if (sbp < 0 || sbp > 250) {
+                alert('Blood pressure must be between 0 and 250');
+                return;
+            }
+            
+            // Calculate risk
+            const risk = calculateRisk(age, sex, liverAIS, sbp);
+            const category = getRiskCategory(risk);
+            
+            // Display results
+            document.getElementById('riskValue').textContent = risk.toFixed(1) + '%';
+            document.getElementById('riskCategory').innerHTML = 
+                `${category.emoji} <span class="${category.class}">${category.level}</span>`;
+            
+            const recommendationsList = document.getElementById('recommendations');
+            recommendationsList.innerHTML = '';
+            category.recommendations.forEach(rec => {
+                const li = document.createElement('li');
+                li.textContent = rec;
+                recommendationsList.appendChild(li);
+            });
+            
+            // Show result with animation
+            const resultDiv = document.getElementById('result');
+            resultDiv.classList.add('show');
+            
+            // Scroll to result
+            resultDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+    </script>
+</body>
+</html>
